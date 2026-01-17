@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .container {
+            margin-top: 20px;
+        }
+
+        input[type="text"] {
+            width: 70%;
+            padding: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>URL Shortener Service</h1>
+
+    <div class="container">
+        <h2>Shorten URL</h2>
+        <input type="text" id="longUrl" placeholder="Enter long URL (e.g., https://google.com)">
+        <button onclick="shortenUrl()">Shorten</button>
+        <div id="result">
+            Short URL: <a id="shortLink" href="#" target="_blank"></a> <br>
+            Short Code: <span id="shortCode"></span> <br>
+            <button onclick="viewStats()">View Stats</button>
+        </div>
+    </div>
+
+    <div class="container" id="statsContainer" style="display:none;">
+        <h2>Click Statistics</h2>
+        <p><strong>Total Clicks: </strong><span id="totalClicks">0</span></p>
+        <table id="statsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Time</th>
+                    <th>IP Address</th>
+                    <th>User Agent</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        async function shortenUrl() {
+            const url = document.getElementById('longUrl').value;
+            if (!url) return alert("Please enter a URL");
+
+            try {
+                const response = await fetch('/api/v1/shorten', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ originalUrl: url })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('shortLink').href = data.shortUrl;
+                    document.getElementById('shortLink').innerText = data.shortUrl;
+                    document.getElementById('shortCode').innerText = data.shortCode;
+                    document.getElementById('result').style.display = 'block';
+                    document.getElementById('statsContainer').style.display = 'none';
+                } else {
+                    alert("Error shortening URL");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Error connecting to server");
+            }
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            // Format: "16 Jan 2026, 11:39:01 PM"
+            const day = date.getDate();
+            const month = date.toLocaleString('default', { month: 'short' });
+            const year = date.getFullYear();
+            const time = date.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+
+            return `${day} ${month} ${year}, ${time}`;
+        }
+
+        async function viewStats() {
+            const code = document.getElementById('shortCode').innerText;
+            if (!code) return;
+
+            try {
+                const response = await fetch('/api/v1/stats/' + code);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('totalClicks').innerText = data.length;
+                    const tbody = document.querySelector('#statsTable tbody');
+                    tbody.innerHTML = '';
+                    data.forEach(event => {
+                        const row = `<tr>
+                            <td>${event.id}</td>
+                            <td>${formatDateTime(event.clickedAt)}</td>
+                            <td>${event.ipAddress}</td>
+                            <td>${event.userAgent}</td>
+                        </tr>`;
+                        tbody.innerHTML += row;
+                    });
+                    document.getElementById('statsContainer').style.display = 'block';
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+
+</html>
