@@ -1,107 +1,126 @@
-# URL Shortener
+# LinkSwift | Premium URL Shortener Service
 
-A Java-based desktop application that generates secure, shortened URLs with redirection functionality and MySQL database integration for efficient storage and retrieval.
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.1-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://www.oracle.com/java/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-blue.svg)](https://www.mysql.com/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
-
-## Tech Stack
-
-- **Java** — Core application logic
-- **JavaFX** — Desktop UI
-- **MySQL** — Database for URL storage and mapping
-- **JDBC** — Database connectivity
-- **Maven** — Build and dependency management
+**LinkSwift** is a modern, high-performance URL shortener built with **Spring Boot 3** and backed by a **MySQL** database. It features an incredibly sleek, responsive, glassmorphic dark-themed user interface that allows users to instantly shorten URLs, copy them to their clipboard, and view real-time click analytics.
 
 ---
 
-## Prerequisites
+## ✨ Key Features
 
-Make sure you have the following installed:
-
-- Java Development Kit (JDK) 17 or higher
-- Maven 3.6 or higher
-- MySQL Server 8.0 or higher
-
----
-
-## Database Setup
-
-1. Start your MySQL server
-2. Create a new database:
-   ```sql
-   CREATE DATABASE url_shortener;
-   ```
-3. Create the URLs table:
-   ```sql
-   USE url_shortener;
-
-   CREATE TABLE urls (
-       id INT AUTO_INCREMENT PRIMARY KEY,
-       original_url VARCHAR(2048) NOT NULL,
-       short_code VARCHAR(20) NOT NULL UNIQUE,
-       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-   );
-   ```
+- **Instant URL Shortening**: High-performance URL encoding based on a Base62 mapping algorithm.
+- **Real-Time Click Analytics**: Instantly tracks click counts, visitor IP addresses, timestamps, and user-agents/devices.
+- **Glassmorphic Dark UI**: Modern dark-themed dashboard featuring soft blurred card backdrops, interactive hover effects, and ambient background glow.
+- **Robust Persistence**: Backed by Hibernate ORM and MySQL with automatic schema updates.
+- **Async Tracking**: Click tracking is offloaded asynchronously to ensure instant redirects and high throughput.
 
 ---
 
-## Configuration
+## 🎨 Visual Preview & Theme
+LinkSwift prioritizes visual excellence and a premium layout:
+- **Harmony & Contrast**: Deep slate backgrounds (`#0f172a`) mixed with rich linear gradients (`indigo`, `purple`, `pink`).
+- **Glassmorphic Design**: Cards styled with soft borders (`rgba(255, 255, 255, 0.1)`) and backdrop blur (`16px`).
+- **Outfit Typography**: Beautifully typeset with Google's modern *Outfit* font.
 
-Open the database configuration file in the project and update your MySQL credentials:
+---
 
-```java
-String URL = "jdbc:mysql://localhost:3306/url_shortener";
-String USER = "your_mysql_username";
-String PASSWORD = "your_mysql_password";
+## 📂 System Architecture
+
+```mermaid
+graph TD
+    UI[Frontend: index.html] -->|POST /api/v1/shorten| Controller[UrlShortenerController]
+    UI -->|GET /api/v1/stats/{code}| Controller
+    Controller -->|Use Cases| Service[UrlShorteningService]
+    Service -->|Database Access| Repository[ShortUrlRepository / ClickEventRepository]
+    Repository -->|SQL Operations| DB[(MySQL Database: url_shortener_db)]
 ```
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
-1. **Clone the repository**
+### 📋 Prerequisites
+- **Java JDK 17** or higher installed.
+- **Apache Maven 3.8+** installed.
+- **MySQL Database Server** running locally on port `3306`.
+
+### ⚙️ Database Configuration
+Before running, make sure your MySQL database server is running. Create a schema called `url_shortener_db` or let Spring Boot automatically create it.
+
+Confirm your database credentials in `src/main/resources/application.properties`:
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/url_shortener_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=Sundu@232004
+```
+
+### 💻 Running Locally
+
+1. Clone this repository and navigate to the project directory:
    ```bash
    git clone https://github.com/Sundhar004/Url-Shortener.git
    cd Url-Shortener
    ```
 
-2. **Install dependencies**
+2. Run the application using the Maven Spring Boot plugin:
    ```bash
-   mvn clean install
+   mvn spring-boot:run
    ```
 
-3. **Run the application**
-   ```bash
-   mvn javafx:run
-   ```
+3. Open your web browser and navigate to:
+   👉 **[http://localhost:8080](http://localhost:8080)**
 
 ---
 
-## Features
+## 📡 REST API Reference
 
-- Shorten any long URL into a compact, unique code
-- Redirect from short code back to the original URL
-- MySQL-backed persistent storage
-- Clean JavaFX desktop interface
+### 1. Shorten a URL
+* **URL**: `/api/v1/shorten`
+* **Method**: `POST`
+* **Content-Type**: `application/json`
+* **Request Body**:
+  ```json
+  {
+    "originalUrl": "https://www.github.com/Sundhar004"
+  }
+  ```
+* **Response Body**:
+  ```json
+  {
+    "shortCode": "b",
+    "shortUrl": "http://localhost:8080/b"
+  }
+  ```
+
+### 2. Redirect to Original URL
+* **URL**: `/{shortCode}`
+* **Method**: `GET`
+* **Description**: Automatically logs the click event (IP, timestamp, browser) and redirects the user to the destination URL.
+
+### 3. Retrieve Click Analytics
+* **URL**: `/api/v1/stats/{shortCode}`
+* **Method**: `GET`
+* **Response Body**:
+  ```json
+  [
+    {
+      "id": 1,
+      "clickedAt": "2026-05-18T19:54:31Z",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Mozilla/5.0..."
+    }
+  ]
+  ```
 
 ---
 
-## Project Structure
-
-```
-Url-Shortener/
-├── src/
-│   └── main/
-│       ├── java/        # Java source files
-│       └── resources/   # FXML and config files
-├── pom.xml              # Maven configuration
-└── README.md
-```
+> [!TIP]
+> **Performance Recommendation**: For highly scaled deployments, consider adding a Redis caching layer to resolve redirects even faster, minimizing database hits!
 
 ---
 
-## Author
-
-**Sundhara Rameshwar S**
-- GitHub: [@Sundhar004](https://github.com/Sundhar004)
-- LinkedIn: [sundhara-rameshwar](https://www.linkedin.com/in/sundhara-rameshwar/)
+## 📄 License
+This project is licensed under the MIT License - see the LICENSE file for details.
