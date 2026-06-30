@@ -29,14 +29,18 @@ LinkSwift prioritizes visual excellence and a premium layout:
 
 ## 📂 System Architecture
 
-```mermaid
-graph TD
-    UI[Frontend: index.html] -->|POST /api/v1/shorten| Controller[UrlShortenerController]
-    UI -->|GET /api/v1/stats/{code}| Controller
-    Controller -->|Use Cases| Service[UrlShorteningService]
-    Service -->|Database Access| Repository[ShortUrlRepository / ClickEventRepository]
-    Repository -->|SQL Operations| DB[(MySQL Database: url_shortener_db)]
-```
+The core architecture flows from the browser-based frontend through the controller and service layers into the persistence layer:
+
+- **Frontend**: `index.html`
+  - `POST /api/v1/shorten` → `UrlShortenerController`
+  - `GET /api/v1/stats/{code}` → `UrlShortenerController`
+- **Controller**: `UrlShortenerController`
+  - orchestrates requests and delegates business logic to `UrlShorteningService`
+- **Service**: `UrlShorteningService`
+  - manages URL shortening and analytics workflows
+- **Repositories**: `ShortUrlRepository`, `ClickEventRepository`
+  - perform persistence operations for shortened URLs and click events
+- **Database**: `MySQL` database `url_shortener_db`
 
 ---
 
